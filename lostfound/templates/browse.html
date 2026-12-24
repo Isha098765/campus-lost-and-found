@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Browse{% endblock %}
+{% block content %}
+<h1>Lost and found items</h1>
+<form class="panel filters" method="get">
+  <label>Search <input name="q" value="{{ request.args.q }}"></label>
+  <label>Type
+    <select name="kind"><option value="">All</option>
+      {% for k in ['lost', 'found'] %}<option value="{{ k }}" {{ 'selected' if request.args.kind == k }}>{{ k|capitalize }}</option>{% endfor %}
+    </select></label>
+  <label>Category
+    <select name="category"><option value="">All</option>
+      {% for c in categories %}<option {{ 'selected' if request.args.category == c }}>{{ c }}</option>{% endfor %}
+    </select></label>
+  <button>Search</button>
+</form>
+{% for item in items %}{% include "_item.html" %}{% else %}<p>No items found.</p>{% endfor %}
+{% endblock %}

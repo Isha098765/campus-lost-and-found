@@ -1,0 +1,7 @@
+<article class="panel drive">
+  <div>
+    <h2><a href="{{ url_for('items.detail', item_id=item.id) }}">{{ item.title }}</a></h2>
+    <p class="muted">{{ item.colour }} {{ item.category|lower if item.category != 'ID card' else 'ID card' }}, {{ item.place }}, {{ item.item_date.strftime('%d %b %Y') }}</p>
+  </div>
+  <span class="status {{ item.kind }}">{{ item.kind|capitalize }}</span>
+</article>

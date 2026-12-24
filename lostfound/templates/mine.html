@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My items{% endblock %}
+{% block content %}
+<h1>My items</h1>
+{% for item in items %}
+<article class="panel drive">
+  <div><h2><a href="{{ url_for('items.detail', item_id=item.id) }}">{{ item.title }}</a></h2>
+  <p class="muted">{{ item.kind|capitalize }}, {{ item.place }}, {{ item.item_date.strftime('%d %b %Y') }}</p></div>
+  {% if item.status == 'returned' %}<span class="status selected">Returned</span>
+  {% elif item.pending %}<span class="status shortlisted">{{ item.pending }} to review</span>
+  {% else %}<span class="status">Open</span>{% endif %}
+</article>
+{% else %}<p>You haven't posted anything yet. <a href="{{ url_for('items.new') }}">Post an item</a></p>{% endfor %}
+{% if claims %}
+<h2 style="margin:24px 0 10px">My claims</h2>
+{% for c in claims %}
+<article class="panel drive">
+  <div><h2><a href="{{ url_for('items.detail', item_id=c.item_id) }}">{{ c.title }}</a></h2>
+  {% if c.phone %}<p>Contact {{ c.finder }} on {{ c.phone }} to collect it.</p>{% endif %}</div>
+  <span class="status {{ {'accepted': 'selected', 'rejected': 'rejected'}.get(c.status, '') }}">{{ c.status|capitalize }}</span>
+</article>
+{% endfor %}
+{% endif %}
+{% endblock %}

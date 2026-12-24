@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <span class="status {{ item.kind }}">{{ item.kind|capitalize }}</span>
+  {% if item.status == 'returned' %}<span class="status selected">Returned</span>{% endif %}
+  <h1 style="margin-top:10px">{{ item.title }}</h1>
+  <p>{{ item.category }}, {{ item.colour }}, {{ item.place }}, {{ item.item_date.strftime('%d %b %Y') }}</p>
+  {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+
+  {% if item.kind == 'found' and not is_owner and item.status == 'open' %}
+    {% if my_claim %}<p>Your claim is {{ my_claim.status }}.</p>
+    {% elif session.user_id %}
+    <form method="post" action="{{ url_for('items.claim', item_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Is this yours? {{ item.question }} <input name="answer" maxlength="300" required></label>
+      <button>Send claim</button>
+    </form>
+    {% else %}<p><a href="{{ url_for('auth.login') }}">Log in</a> to claim this item.</p>{% endif %}
+  {% endif %}
+  {% if is_owner and item.kind == 'lost' and item.status == 'open' %}
+  <form method="post" action="{{ url_for('items.close', item_id=item.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button>I got it back</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if is_owner and item.kind == 'found' %}
+<h2>Claims</h2>
+<p class="muted">Your question: {{ item.question }}</p>
+{% for c in claims %}
+<div class="panel drive">
+  <div><p><strong>{{ c.name }}</strong> answered: {{ c.answer }}</p>{% if c.phone %}<p>Phone: {{ c.phone }}</p>{% endif %}</div>
+  {% if c.status == 'pending' %}
+  <div class="inline">
+    {% for d in ['accept', 'reject'] %}
+    <form method="post" action="{{ url_for('items.decide', claim_id=c.id, decision=d) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="small">{{ d|capitalize }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}<span class="status {{ 'selected' if c.status == 'accepted' else 'rejected' }}">{{ c.status|capitalize }}</span>{% endif %}
+</div>
+{% else %}<p>No claims yet.</p>{% endfor %}
+{% endif %}
+
+{% if is_owner and item.status == 'open' %}
+<h2 style="margin-top:20px">Likely matches</h2>
+{% for score, item in matches %}<p class="score">{{ score }}% match</p>{% include "_item.html" %}{% else %}<p>No likely matches yet. Check again later.</p>{% endfor %}
+{% endif %}
+{% endblock %}

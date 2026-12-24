@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Post an item{% endblock %}
+{% macro pick(label, name, options) %}
+<label>{{ label }}
+  <select name="{{ name }}" required><option value="">Choose</option>
+    {% for o in options %}<option {{ 'selected' if request.form[name] == o }}>{{ o }}</option>{% endfor %}
+  </select></label>
+{% endmacro %}
+{% block content %}
+<form class="panel" method="post">
+  <h1>Post an item</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Did you lose it or find it?</legend>
+    <label class="check"><input type="radio" name="kind" value="lost" required {{ 'checked' if request.form.kind == 'lost' }}> I lost it</label>
+    <label class="check"><input type="radio" name="kind" value="found" {{ 'checked' if request.form.kind == 'found' }}> I found it</label>
+  </fieldset>
+  <div class="grid">
+    <label>Item name <input name="title" maxlength="100" value="{{ request.form.title }}" placeholder="Water bottle" required></label>
+    {{ pick('Category', 'category', categories) }}
+    {{ pick('Colour', 'colour', colours) }}
+    {{ pick('Place', 'place', places) }}
+    <label>Date lost or found <input type="date" name="item_date" max="{{ today }}" value="{{ request.form.item_date or today }}" required></label>
+  </div>
+  <label>Description (optional) <textarea name="description" maxlength="500" rows="3">{{ request.form.description }}</textarea></label>
+  <label>Secret question (only if you found it) <input name="question" maxlength="200" value="{{ request.form.question }}" placeholder="What sticker is on the back?"></label>
+  <p class="muted">Ask something only the owner would know, and don't give the answer away in the description.</p>
+  <button>Post item</button>
+</form>
+{% endblock %}
